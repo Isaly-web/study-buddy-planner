@@ -36,7 +36,7 @@ needs the project owner's approval.**
    `supabase/checks/20261103120000_ensure_app_account.sql` returns `true`.
 2. Apply `20261103130000_drop_auth_users_signup_trigger.sql`, then check its check file returns `true`.
    It only drops triggers that run `study_buddy_planner.handle_new_user()`; other apps' triggers (for
-   example Calorie Tracker's) are never touched.
+   example Isaly Food's) are never touched.
 3. Merge and deploy. Steps 1 and 2 are safe before the deploy: nothing in the app reads the profile
    yet. Applying them before the merge also keeps the "Migration drift check" workflow green.
 4. Smoke test: sign up a new account (with a name), sign in, open the dashboard. Then sign out and
