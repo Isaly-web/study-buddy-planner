@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage, Todo, type LegalSection } from "@/components/legal/LegalPage";
 import { APP_NAME, SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/app-config";
+import { publicPageHead } from "@/lib/public-pages";
 
 // Content reflects what the repository actually does. Anything Isaly must decide or confirm is
 // marked with <Todo>. Do not remove a TODO without a legal/business decision behind the
@@ -8,12 +9,7 @@ import { APP_NAME, SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/app-config";
 
 export const Route = createFileRoute("/privacy")({
   component: PrivacyPage,
-  head: () => ({
-    meta: [
-      { title: `Integritetspolicy – ${APP_NAME}` },
-      { name: "description", content: `Hur ${APP_NAME} behandlar personuppgifter.` },
-    ],
-  }),
+  head: () => publicPageHead("/privacy"),
 });
 
 const sections: LegalSection[] = [
@@ -52,6 +48,15 @@ const sections: LegalSection[] = [
         </li>
         <li>
           Delningslänk: om du delar en studieplan kan alla som har länken se den utan att logga in.
+        </li>
+        <li>
+          AI-användning: vilken AI-funktion du använt, när, vilken modell som svarade, antal tokens
+          och om anropet lyckades. Uppgifterna innehåller varken din text eller AI:ns svar.
+        </li>
+        <li>
+          Användningsstatistik: vilka sidor och funktioner som används, till exempel att en
+          studieplan har skapats, tillsammans med ditt konto-id när du är inloggad och ett
+          tillfälligt sessions-id.
         </li>
         <li>
           Feedback du skickar via feedbackknappen, tillsammans med din e-postadress och eventuell
@@ -98,7 +103,10 @@ const sections: LegalSection[] = [
           övningar, rättning och glosor.
         </li>
         <li>OpenAI: text skickas dit för att skapa uppläst ljud (lektionsuppläsning).</li>
-        <li>Isaly Feedback Hub (mottagning av feedback du skickar).</li>
+        <li>
+          Isaly Feedback Hub och Isaly Analytics (mottagning av feedback du skickar och av
+          användningsstatistik).
+        </li>
         <li>
           Överföring utanför EU/EES:{" "}
           <Todo>
@@ -138,10 +146,10 @@ const sections: LegalSection[] = [
     body: (
       <p>
         Under <Link to="/account">Konto</Link> kan du själv radera alla dina uppgifter i {APP_NAME}:
-        mål, ämnen, uppgifter, övningar, glosor, statistik och bifogade skärmdumpar. Det går direkt
-        och kan inte ångras, och delade länkar slutar fungera. Ditt Isaly-konto delas med andra
-        Isaly-appar, så en app får inte radera själva kontot; inloggningen finns kvar efter att du
-        raderat uppgifterna här, tills du ber oss ta bort den i alla appar. Mejlar du{" "}
+        mål, ämnen, uppgifter, övningar, glosor, statistik, AI-användning och bifogade skärmdumpar.
+        Det går direkt och kan inte ångras, och delade länkar slutar fungera. Ditt Isaly-konto delas
+        med andra Isaly-appar, så en app får inte radera själva kontot; inloggningen finns kvar
+        efter att du raderat uppgifterna här, tills du ber oss ta bort den i alla appar. Mejlar du{" "}
         <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a> i stället raderar vi appens uppgifter inom 30
         dagar. Vill du att hela ditt Isaly-konto tas bort i alla appar, skriv det i mejlet; vi
         raderar då kontot och uppgifterna i samtliga appar inom 30 dagar.{" "}
@@ -168,7 +176,7 @@ function PrivacyPage() {
   return (
     <LegalPage
       title="Integritetspolicy"
-      lastUpdated="2026-11-03"
+      lastUpdated="2026-12-31"
       intro={<p>Den här policyn beskriver hur {APP_NAME} behandlar personuppgifter.</p>}
       sections={sections}
     />

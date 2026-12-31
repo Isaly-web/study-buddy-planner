@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { AlertCircle } from "lucide-react";
 import { analytics } from "@/lib/analytics-sdk";
+import { trackOnce } from "@/lib/analytics";
 
 export const Route = createFileRoute("/_authenticated/plan")({
   head: () => ({ meta: [{ title: "Plan – Studieplan" }] }),
@@ -30,6 +31,7 @@ function Plan() {
     mutationFn: (v: { task_id: string; done: boolean }) => toggleFn({ data: v }),
     onSuccess: (_res, variables) => {
       if (variables.done) {
+        trackOnce("first_core_action", { source: "task" });
         analytics.track("task_completed", { task_id: variables.task_id, source: "plan" });
       }
       qc.invalidateQueries({ queryKey: ["plan"] });

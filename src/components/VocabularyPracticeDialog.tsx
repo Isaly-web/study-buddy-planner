@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { trackOnce } from "@/lib/analytics";
 import { useServerFn } from "@tanstack/react-start";
 import {
   getOrCreateVocabularySet,
@@ -73,7 +74,10 @@ export function VocabularyPracticeDialog({
   const recordFn = useServerFn(recordVocabularyAttempt);
   const record = useMutation({
     mutationFn: recordFn,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["vocabulary-overview"] }),
+    onSuccess: () => {
+      trackOnce("first_core_action", { source: "vocabulary" });
+      return qc.invalidateQueries({ queryKey: ["vocabulary-overview"] });
+    },
   });
 
   const [session, setSession] = useState<PracticeSession | null>(null);

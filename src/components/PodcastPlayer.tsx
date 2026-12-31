@@ -4,12 +4,17 @@ import { Button } from "@/components/ui/button";
 import { Loader2, Pause, Play } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
+import { AiError, AI_ERROR_CODES } from "@/lib/ai-errors";
+import { AiQuotaNote } from "@/components/AiUsage";
+import { useAiErrorText, useRefreshAiUsage } from "@/hooks/use-ai-usage";
 
 type State = "idle" | "loading" | "playing" | "paused" | "done" | "error";
 
 export function PodcastPlayer({ text, intro }: { text: string; intro?: string }) {
   const [state, setState] = useState<State>("idle");
   const [message, setMessage] = useState<string | null>(null);
+  const refreshAiUsage = useRefreshAiUsage();
+  const aiError = useAiErrorText();
   const ctxRef = useRef<AudioContext | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const playheadRef = useRef(0);
@@ -71,7 +76,11 @@ export function PodcastPlayer({ text, intro }: { text: string; intro?: string })
         body: JSON.stringify({ text: intro ? `${intro}\n\n${text}` : text }),
         signal: abort.signal,
       });
-      if (!res.ok || !res.body) throw new Error(`status ${res.status}`);
+      if (!res.ok || !res.body) {
+        const body = (await res.json().catch(() => null)) as { error?: unknown } | null;
+        const code = AI_ERROR_CODES.find((c) => c === body?.error);
+        throw code ? new AiError(code) : new Error(`status ${res.status}`);
+      }
       setState("playing");
 
       const feed = (bytes: Uint8Array) => {
@@ -118,10 +127,12 @@ export function PodcastPlayer({ text, intro }: { text: string; intro?: string })
       }
       // Behåll "paused" om användaren pausade under buffringen – annars förlorar vi platsen.
       setState((s) => (s === "paused" ? s : "done"));
-    } catch (err: any) {
+    } catch (err) {
       if (abort.signal.aborted) return;
       setState("error");
-      setMessage("Kunde inte spela upp ljudet.");
+      setMessage(aiError(err, "Kunde inte spela upp ljudet."));
+    } finally {
+      refreshAiUsage();
     }
   };
 
@@ -156,6 +167,7 @@ export function PodcastPlayer({ text, intro }: { text: string; intro?: string })
                   : "Mikropodd"}
         </span>
       </div>
+      <AiQuotaNote feature="lesson_audio" />
     </div>
   );
 }

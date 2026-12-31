@@ -13,6 +13,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SwDotjsRouteImport } from './routes/sw[.]js'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedAddRouteImport } from './routes/_authenticated/add'
@@ -20,12 +23,14 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedPlanRouteImport } from './routes/_authenticated/plan'
 import { Route as AuthenticatedStatsRouteImport } from './routes/_authenticated/stats'
 import { Route as ApiLessonAudioRouteImport } from './routes/api/lesson-audio'
+import { Route as HelpIndexRouteImport } from './routes/help.index'
 import { Route as SharedTokenRouteImport } from './routes/shared.$token'
 import { Route as AuthenticatedExamExamIdRouteImport } from './routes/_authenticated/exam.$examId'
 import { Route as AuthenticatedExamNewRouteImport } from './routes/_authenticated/exam.new'
 import { Route as AuthenticatedFeedbackIndexRouteImport } from './routes/_authenticated/feedback.index'
 import { Route as AuthenticatedFeedbackIdRouteImport } from './routes/_authenticated/feedback.$id'
 import { Route as ApiPublicTrackRouteImport } from './routes/api/public/track'
+import { Route as HelpCategoryIdSectionIdRouteImport } from './routes/help.$categoryId.$sectionId'
 import { Route as ApiPublicHooksPurgeFeedbackScreenshotsRouteImport } from './routes/api/public/hooks/purge-feedback-screenshots'
 
 const IndexRoute = IndexRouteImport.update({
@@ -45,6 +50,21 @@ const AuthRoute = AuthRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SwDotjsRoute = SwDotjsRouteImport.update({
+  id: '/sw.js',
+  path: '/sw.js',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -82,6 +102,11 @@ const ApiLessonAudioRoute = ApiLessonAudioRouteImport.update({
   path: '/api/lesson-audio',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HelpIndexRoute = HelpIndexRouteImport.update({
+  id: '/help/',
+  path: '/help/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SharedTokenRoute = SharedTokenRouteImport.update({
   id: '/shared/$token',
   path: '/shared/$token',
@@ -113,6 +138,11 @@ const ApiPublicTrackRoute = ApiPublicTrackRouteImport.update({
   path: '/api/public/track',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HelpCategoryIdSectionIdRoute = HelpCategoryIdSectionIdRouteImport.update({
+  id: '/help/$categoryId/$sectionId',
+  path: '/help/$categoryId/$sectionId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksPurgeFeedbackScreenshotsRoute =
   ApiPublicHooksPurgeFeedbackScreenshotsRouteImport.update({
     id: '/api/public/hooks/purge-feedback-screenshots',
@@ -124,6 +154,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sw.js': typeof SwDotjsRoute
   '/terms': typeof TermsRoute
   '/account': typeof AuthenticatedAccountRoute
   '/add': typeof AuthenticatedAddRoute
@@ -132,10 +165,12 @@ export interface FileRoutesByFullPath {
   '/stats': typeof AuthenticatedStatsRoute
   '/api/lesson-audio': typeof ApiLessonAudioRoute
   '/shared/$token': typeof SharedTokenRoute
+  '/help/': typeof HelpIndexRoute
   '/exam/$examId': typeof AuthenticatedExamExamIdRoute
   '/exam/new': typeof AuthenticatedExamNewRoute
   '/feedback/$id': typeof AuthenticatedFeedbackIdRoute
   '/api/public/track': typeof ApiPublicTrackRoute
+  '/help/$categoryId/$sectionId': typeof HelpCategoryIdSectionIdRoute
   '/feedback/': typeof AuthenticatedFeedbackIndexRoute
   '/api/public/hooks/purge-feedback-screenshots': typeof ApiPublicHooksPurgeFeedbackScreenshotsRoute
 }
@@ -143,6 +178,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sw.js': typeof SwDotjsRoute
   '/terms': typeof TermsRoute
   '/account': typeof AuthenticatedAccountRoute
   '/add': typeof AuthenticatedAddRoute
@@ -151,10 +189,12 @@ export interface FileRoutesByTo {
   '/stats': typeof AuthenticatedStatsRoute
   '/api/lesson-audio': typeof ApiLessonAudioRoute
   '/shared/$token': typeof SharedTokenRoute
+  '/help': typeof HelpIndexRoute
   '/exam/$examId': typeof AuthenticatedExamExamIdRoute
   '/exam/new': typeof AuthenticatedExamNewRoute
   '/feedback/$id': typeof AuthenticatedFeedbackIdRoute
   '/api/public/track': typeof ApiPublicTrackRoute
+  '/help/$categoryId/$sectionId': typeof HelpCategoryIdSectionIdRoute
   '/feedback': typeof AuthenticatedFeedbackIndexRoute
   '/api/public/hooks/purge-feedback-screenshots': typeof ApiPublicHooksPurgeFeedbackScreenshotsRoute
 }
@@ -164,6 +204,9 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sw.js': typeof SwDotjsRoute
   '/terms': typeof TermsRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/add': typeof AuthenticatedAddRoute
@@ -172,10 +215,12 @@ export interface FileRoutesById {
   '/_authenticated/stats': typeof AuthenticatedStatsRoute
   '/api/lesson-audio': typeof ApiLessonAudioRoute
   '/shared/$token': typeof SharedTokenRoute
+  '/help/': typeof HelpIndexRoute
   '/_authenticated/exam/$examId': typeof AuthenticatedExamExamIdRoute
   '/_authenticated/exam/new': typeof AuthenticatedExamNewRoute
   '/_authenticated/feedback/$id': typeof AuthenticatedFeedbackIdRoute
   '/api/public/track': typeof ApiPublicTrackRoute
+  '/help/$categoryId/$sectionId': typeof HelpCategoryIdSectionIdRoute
   '/_authenticated/feedback/': typeof AuthenticatedFeedbackIndexRoute
   '/api/public/hooks/purge-feedback-screenshots': typeof ApiPublicHooksPurgeFeedbackScreenshotsRoute
 }
@@ -185,6 +230,9 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/privacy'
+    | '/reset-password'
+    | '/sitemap.xml'
+    | '/sw.js'
     | '/terms'
     | '/account'
     | '/add'
@@ -193,10 +241,12 @@ export interface FileRouteTypes {
     | '/stats'
     | '/api/lesson-audio'
     | '/shared/$token'
+    | '/help/'
     | '/exam/$examId'
     | '/exam/new'
     | '/feedback/$id'
     | '/api/public/track'
+    | '/help/$categoryId/$sectionId'
     | '/feedback/'
     | '/api/public/hooks/purge-feedback-screenshots'
   fileRoutesByTo: FileRoutesByTo
@@ -204,6 +254,9 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/privacy'
+    | '/reset-password'
+    | '/sitemap.xml'
+    | '/sw.js'
     | '/terms'
     | '/account'
     | '/add'
@@ -212,10 +265,12 @@ export interface FileRouteTypes {
     | '/stats'
     | '/api/lesson-audio'
     | '/shared/$token'
+    | '/help'
     | '/exam/$examId'
     | '/exam/new'
     | '/feedback/$id'
     | '/api/public/track'
+    | '/help/$categoryId/$sectionId'
     | '/feedback'
     | '/api/public/hooks/purge-feedback-screenshots'
   id:
@@ -224,6 +279,9 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/privacy'
+    | '/reset-password'
+    | '/sitemap.xml'
+    | '/sw.js'
     | '/terms'
     | '/_authenticated/account'
     | '/_authenticated/add'
@@ -232,10 +290,12 @@ export interface FileRouteTypes {
     | '/_authenticated/stats'
     | '/api/lesson-audio'
     | '/shared/$token'
+    | '/help/'
     | '/_authenticated/exam/$examId'
     | '/_authenticated/exam/new'
     | '/_authenticated/feedback/$id'
     | '/api/public/track'
+    | '/help/$categoryId/$sectionId'
     | '/_authenticated/feedback/'
     | '/api/public/hooks/purge-feedback-screenshots'
   fileRoutesById: FileRoutesById
@@ -245,10 +305,15 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   PrivacyRoute: typeof PrivacyRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SwDotjsRoute: typeof SwDotjsRoute
   TermsRoute: typeof TermsRoute
   ApiLessonAudioRoute: typeof ApiLessonAudioRoute
   SharedTokenRoute: typeof SharedTokenRoute
+  HelpIndexRoute: typeof HelpIndexRoute
   ApiPublicTrackRoute: typeof ApiPublicTrackRoute
+  HelpCategoryIdSectionIdRoute: typeof HelpCategoryIdSectionIdRoute
   ApiPublicHooksPurgeFeedbackScreenshotsRoute: typeof ApiPublicHooksPurgeFeedbackScreenshotsRoute
 }
 
@@ -280,6 +345,27 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sw.js': {
+      id: '/sw.js'
+      path: '/sw.js'
+      fullPath: '/sw.js'
+      preLoaderRoute: typeof SwDotjsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -331,6 +417,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiLessonAudioRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/help/': {
+      id: '/help/'
+      path: '/help'
+      fullPath: '/help/'
+      preLoaderRoute: typeof HelpIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shared/$token': {
       id: '/shared/$token'
       path: '/shared/$token'
@@ -371,6 +464,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/track'
       fullPath: '/api/public/track'
       preLoaderRoute: typeof ApiPublicTrackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help/$categoryId/$sectionId': {
+      id: '/help/$categoryId/$sectionId'
+      path: '/help/$categoryId/$sectionId'
+      fullPath: '/help/$categoryId/$sectionId'
+      preLoaderRoute: typeof HelpCategoryIdSectionIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/purge-feedback-screenshots': {
@@ -415,10 +515,15 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   PrivacyRoute: PrivacyRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SwDotjsRoute: SwDotjsRoute,
   TermsRoute: TermsRoute,
   ApiLessonAudioRoute: ApiLessonAudioRoute,
   SharedTokenRoute: SharedTokenRoute,
+  HelpIndexRoute: HelpIndexRoute,
   ApiPublicTrackRoute: ApiPublicTrackRoute,
+  HelpCategoryIdSectionIdRoute: HelpCategoryIdSectionIdRoute,
   ApiPublicHooksPurgeFeedbackScreenshotsRoute:
     ApiPublicHooksPurgeFeedbackScreenshotsRoute,
 }

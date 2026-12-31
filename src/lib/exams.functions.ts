@@ -58,17 +58,13 @@ export function daysBetween(fromISO: string, toISO: string): string[] {
 }
 
 async function generatePlanWithAI(input: {
+  userId: string;
   subject: string;
   grade?: string | null;
   description: string;
   totalDays: number;
 }): Promise<PlanResult> {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) throw new Error("Anthropic API-nyckel saknas.");
-
-  const { generateObject } = await import("ai");
-  const { createAnthropicProvider, DEFAULT_MODEL } = await import("./ai-gateway.server");
-  const model = createAnthropicProvider(apiKey)(DEFAULT_MODEL);
+  const { generateAiObject } = await import("./ai-gateway.server");
 
   const schema = z.object({
     topics: z
@@ -102,8 +98,9 @@ async function generatePlanWithAI(input: {
     `Svara med giltig JSON enligt schemat.`,
   ].join(" ");
 
-  const { object } = await generateObject({
-    model,
+  const object = await generateAiObject({
+    userId: input.userId,
+    feature: "study_plan",
     schema,
     prompt,
   });
@@ -187,6 +184,7 @@ export const createExam = createServerFn({ method: "POST" })
     if (days.length < 2) throw new Error("Provet behöver vara minst en dag bort.");
 
     const plan = await generatePlanWithAI({
+      userId: context.userId,
       subject: data.subject,
       grade: data.grade ?? null,
       description: data.description,
@@ -427,12 +425,7 @@ export const generateExercises = createServerFn({ method: "POST" })
     const exam = (task as any).exams;
     if (exam.user_id !== context.userId) throw new Error("Ingen åtkomst.");
 
-    const apiKey = process.env.ANTHROPIC_API_KEY;
-    if (!apiKey) throw new Error("Anthropic API-nyckel saknas.");
-
-    const { generateObject } = await import("ai");
-    const { createAnthropicProvider, DEFAULT_MODEL } = await import("./ai-gateway.server");
-    const model = createAnthropicProvider(apiKey)(DEFAULT_MODEL);
+    const { generateAiObject } = await import("./ai-gateway.server");
 
     const levelSchema = z.object({
       criteria: z.string().min(10),
@@ -459,8 +452,9 @@ export const generateExercises = createServerFn({ method: "POST" })
       `Svara på svenska med giltig JSON enligt schemat.`,
     ].join(" ");
 
-    const { object } = await generateObject({
-      model,
+    const object = await generateAiObject({
+      userId: context.userId,
+      feature: "exercises",
       schema,
       prompt,
     });
@@ -490,12 +484,7 @@ export const gradeAnswer = createServerFn({ method: "POST" })
     const exam = (task as any).exams;
     if (exam.user_id !== context.userId) throw new Error("Ingen åtkomst.");
 
-    const apiKey = process.env.ANTHROPIC_API_KEY;
-    if (!apiKey) throw new Error("Anthropic API-nyckel saknas.");
-
-    const { generateObject } = await import("ai");
-    const { createAnthropicProvider, DEFAULT_MODEL } = await import("./ai-gateway.server");
-    const model = createAnthropicProvider(apiKey)(DEFAULT_MODEL);
+    const { generateAiObject } = await import("./ai-gateway.server");
 
     const schema = z.object({
       verdict: z.enum(["correct", "partially_correct", "incorrect"]),
@@ -522,8 +511,9 @@ export const gradeAnswer = createServerFn({ method: "POST" })
       `Svara på svenska med giltig JSON enligt schemat.`,
     ].join(" ");
 
-    const { object } = await generateObject({
-      model,
+    const object = await generateAiObject({
+      userId: context.userId,
+      feature: "tutor",
       schema,
       prompt,
     });
@@ -555,12 +545,7 @@ export const coachAnswer = createServerFn({ method: "POST" })
     const exam = (task as any).exams;
     if (exam.user_id !== context.userId) throw new Error("Ingen åtkomst.");
 
-    const apiKey = process.env.ANTHROPIC_API_KEY;
-    if (!apiKey) throw new Error("Anthropic API-nyckel saknas.");
-
-    const { generateObject } = await import("ai");
-    const { createAnthropicProvider, DEFAULT_MODEL } = await import("./ai-gateway.server");
-    const model = createAnthropicProvider(apiKey)(DEFAULT_MODEL);
+    const { generateAiObject } = await import("./ai-gateway.server");
 
     const schema = z.object({
       is_correct: z.boolean(),
@@ -592,8 +577,9 @@ export const coachAnswer = createServerFn({ method: "POST" })
       .filter(Boolean)
       .join(" ");
 
-    const { object } = await generateObject({
-      model,
+    const object = await generateAiObject({
+      userId: context.userId,
+      feature: "tutor",
       schema,
       prompt,
     });
@@ -623,11 +609,7 @@ export const generateVariantQuestion = createServerFn({ method: "POST" })
     const exam = (task as any).exams;
     if (exam.user_id !== context.userId) throw new Error("Ingen åtkomst.");
 
-    const apiKey = process.env.ANTHROPIC_API_KEY;
-    if (!apiKey) throw new Error("Anthropic API-nyckel saknas.");
-    const { generateObject } = await import("ai");
-    const { createAnthropicProvider, DEFAULT_MODEL } = await import("./ai-gateway.server");
-    const model = createAnthropicProvider(apiKey)(DEFAULT_MODEL);
+    const { generateAiObject } = await import("./ai-gateway.server");
 
     const schema = z.object({
       prompt: z.string().min(5),
@@ -645,8 +627,9 @@ export const generateVariantQuestion = createServerFn({ method: "POST" })
       `Svara på svenska med giltig JSON enligt schemat.`,
     ].join(" ");
 
-    const { object } = await generateObject({
-      model,
+    const object = await generateAiObject({
+      userId: context.userId,
+      feature: "tutor",
       schema,
       prompt,
     });
@@ -677,11 +660,7 @@ export const generateLesson = createServerFn({ method: "POST" })
     const exam = (task as any).exams;
     if (exam.user_id !== context.userId) throw new Error("Ingen åtkomst.");
 
-    const apiKey = process.env.ANTHROPIC_API_KEY;
-    if (!apiKey) throw new Error("Anthropic API-nyckel saknas.");
-    const { generateObject } = await import("ai");
-    const { createAnthropicProvider, DEFAULT_MODEL } = await import("./ai-gateway.server");
-    const model = createAnthropicProvider(apiKey)(DEFAULT_MODEL);
+    const { generateAiObject } = await import("./ai-gateway.server");
 
     const levelStyle: Record<number, string> = {
       1: "Förklara som för en 12-åring – väldigt enkelt, korta meningar, vardagliga bilder.",
@@ -712,8 +691,9 @@ export const generateLesson = createServerFn({ method: "POST" })
       ]
         .filter(Boolean)
         .join(" ");
-      const { object } = await generateObject({
-        model,
+      const object = await generateAiObject({
+        userId: context.userId,
+        feature: "lesson",
         schema,
         prompt,
       });
@@ -741,8 +721,9 @@ export const generateLesson = createServerFn({ method: "POST" })
       .filter(Boolean)
       .join(" ");
 
-    const { object } = await generateObject({
-      model,
+    const object = await generateAiObject({
+      userId: context.userId,
+      feature: "lesson",
       schema,
       prompt,
     });
