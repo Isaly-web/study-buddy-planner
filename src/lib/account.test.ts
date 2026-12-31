@@ -71,10 +71,13 @@ describe("migrations", () => {
   const sqls = readdirSync(dir)
     .filter((f) => f.endsWith(".sql"))
     .map((f) => readFileSync(join(dir, f), "utf8"));
-  const fn = readFileSync(join(dir, "20261105120000_delete_account_app_data.sql"), "utf8").replace(
-    /--.*$/gm,
-    "",
-  );
+  const fn = readFileSync(join(dir, "20261231120000_ai_usage.sql"), "utf8")
+    // The latest definition of the function, without comments.
+    .replace(
+      /^[\s\S]*(?=CREATE OR REPLACE FUNCTION study_buddy_planner\.delete_account_app_data)/,
+      "",
+    )
+    .replace(/--.*$/gm, "");
 
   it("covers every storage bucket the migrations create", () => {
     const buckets = [
