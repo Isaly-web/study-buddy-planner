@@ -7,11 +7,12 @@ import { Button } from "@/components/ui/button";
 import { listMyFeedback, type FeedbackListItem } from "@/lib/feedback.functions";
 import { statusMeta, statusLabel, categoryMeta, categoryLabel, formatDate } from "@/lib/feedback";
 import { ChevronRight, MessageSquare, AlertCircle } from "lucide-react";
+import { pageTitle } from "@/lib/app-config";
 
 export const Route = createFileRoute("/_authenticated/feedback/")({
   head: () => ({
     meta: [
-      { title: "Min feedback – Studieplan" },
+      { title: pageTitle("Min feedback") },
       { name: "description", content: "Se status och svar på feedback du skickat in." },
     ],
   }),

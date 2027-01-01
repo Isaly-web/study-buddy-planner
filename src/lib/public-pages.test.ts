@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { APP_NAME } from "./app-config";
 import { HELP_CONTENT } from "./help/content";
 import {
   PUBLIC_PAGES,
@@ -76,6 +77,10 @@ describe("search engine rules", () => {
     expect(values((h) => h.meta[0])).toBe(heads.length);
     expect(values((h) => h.meta[1])).toBe(heads.length);
     expect(values((h) => h.links)).toBe(heads.length);
+    for (const h of heads) {
+      expect(h.meta).toContainEqual({ property: "og:site_name", content: APP_NAME });
+      expect(h.meta[0]).toEqual({ title: expect.stringContaining(APP_NAME) });
+    }
     const png = readFileSync("public/og-image.png");
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
     expect(existsSync("public/offline.html")).toBe(true);

@@ -1,14 +1,14 @@
 // Retention of feedback screenshots (backlog B3). A screenshot is attached once to a feedback
 // message and the Feedback Hub gets a signed URL that is valid for one year (feedback.functions.ts),
 // so after SCREENSHOT_RETENTION_MONTHS the file has no purpose left and is deleted. This is
-// age-based (per file), not inactivity-based: it is the only upload in this app, it is never
-// shown again to the user, and the same rule is safe for every Isaly app sharing the bucket.
+// age-based (per file), not inactivity-based: it is the only upload in this app, and it is
+// never shown again to the user. Only this app's own bucket is purged.
 // Called by POST /api/public/hooks/purge-feedback-screenshots. Auth: Bearer <SUPABASE_SERVICE_ROLE_KEY>
 // (constant time); the publishable key is public and never accepted. Body {"dryRun": true} only reports.
 import { createHash, timingSafeEqual } from "node:crypto";
+import { FEEDBACK_BUCKET } from "@/lib/app-config";
 
 export const SCREENSHOT_RETENTION_MONTHS = 12;
-const BUCKET = "feedback-screenshots";
 const MAX_FOLDERS_PER_RUN = 200;
 const MAX_FILES_PER_FOLDER = 1000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -49,7 +49,7 @@ export async function purgeExpiredScreenshots(
   opts: { dryRun: boolean; now?: Date },
 ): Promise<PurgeResult> {
   const cutoff = screenshotCutoff(opts.now ?? new Date());
-  const bucket = admin.storage.from(BUCKET);
+  const bucket = admin.storage.from(FEEDBACK_BUCKET);
   const result: PurgeResult = {
     ok: true,
     dryRun: opts.dryRun,

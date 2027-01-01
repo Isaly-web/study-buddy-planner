@@ -41,4 +41,25 @@ To go back: revert the code, then run `docs/ai-usage-rollback.sql`.
 
 - `gpt-4o-mini-tts` (read-aloud audio) is not in the Foundation's shared price table, so its
   `estimated_cost_usd` is null. The price of `claude-haiku-4-5-20251001` is there but not confirmed.
-- There is no admin view for cost per user or for changing limits without a deploy.
+- There is no admin view for cost per user or for changing limits without a deploy. See the proposal
+  below.
+
+## Proposal: cost and limits for the owner (not decided)
+
+The Foundation asks for a proposal where an app has no admin tooling.
+
+1. **Cost and use per model and feature:** use Analytics Hub, which already receives `ai_call` with
+   tokens and estimated cost. Nothing to build here.
+2. **Use per person:** a read-only query on `ai_usage`, run by the owner in the Supabase SQL editor.
+   Enough while the app is in beta; it shows account ids, never what anyone wrote.
+3. **Limits:** keep them in `ai-plan.ts`. A change is a small pull request, and the help centre and the
+   account page follow. Move them to a table with an admin page only when there is a paid plan or the
+   limits change more than about once a month.
+
+```sql
+select user_id, feature, model, count(*) as calls, sum(total_tokens) as tokens
+from study_buddy_planner.ai_usage
+where status = 'succeeded' and created_at >= date_trunc('month', now(), 'UTC')
+group by 1, 2, 3
+order by tokens desc nulls last;
+```

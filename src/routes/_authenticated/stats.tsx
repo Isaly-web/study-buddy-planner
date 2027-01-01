@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getStats } from "@/lib/stats.functions";
+import { useTranslation } from "@/lib/i18n";
 import { HelpHint } from "@/components/help/HelpHint";
 import { AppHeader } from "@/components/AppHeader";
 import { Card } from "@/components/ui/card";
@@ -19,13 +20,15 @@ import {
   Legend,
 } from "recharts";
 import { BarChart3, Sparkles, RotateCcw, TrendingUp } from "lucide-react";
+import { pageTitle } from "@/lib/app-config";
 
 export const Route = createFileRoute("/_authenticated/stats")({
-  head: () => ({ meta: [{ title: "Statistik – Studieplan" }] }),
+  head: () => ({ meta: [{ title: pageTitle("Statistik") }] }),
   component: StatsPage,
 });
 
 function StatsPage() {
+  const { t } = useTranslation();
   const fn = useServerFn(getStats);
   const { data, isLoading, error } = useQuery({
     queryKey: ["stats"],
@@ -73,8 +76,8 @@ function StatsPage() {
             <Card className="p-5">
               <h2 className="mb-3 text-lg font-semibold">
                 Rätt/fel per betygsnivå{" "}
-                <HelpHint topic="ova--statistik" title="Poäng">
-                  Poängen kommer från AI-rättning och är vägledning, inte ett betyg.
+                <HelpHint topic="ova--statistik" title={t("hint.score.title")}>
+                  {t("hint.score.body")}
                 </HelpHint>
               </h2>
               {data.perLevel.every((l) => l.attempts === 0) ? (

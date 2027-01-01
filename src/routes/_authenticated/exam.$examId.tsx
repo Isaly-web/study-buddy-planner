@@ -8,9 +8,10 @@ import { ExamView } from "@/components/ExamView";
 import { AssignmentView } from "@/components/AssignmentView";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
+import { pageTitle } from "@/lib/app-config";
 
 export const Route = createFileRoute("/_authenticated/exam/$examId")({
-  head: () => ({ meta: [{ title: "Studieplan" }] }),
+  head: () => ({ meta: [{ title: pageTitle("Prov") }] }),
   component: ExamDetail,
 });
 

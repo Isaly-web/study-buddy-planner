@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
-import { SUPPORT_MAILTO } from "@/lib/app-config";
+import { APP_NAME, SUPPORT_MAILTO } from "@/lib/app-config";
 import { takeRedirect } from "@/lib/auth-text";
 import { OG_IMAGE, PUBLIC_PAGES, SITE_URL, jsonLd, publicPageHead } from "@/lib/public-pages";
 
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/")({
     scripts: [
       jsonLd({
         "@type": "SoftwareApplication",
-        name: "Studieplan",
+        name: APP_NAME,
         url: SITE_URL,
         description: PUBLIC_PAGES["/"].description,
         image: OG_IMAGE,
@@ -85,7 +85,7 @@ function Landing() {
       <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-5 sm:px-6">
         <div className="flex items-center gap-2 text-lg font-semibold text-foreground">
           <BookOpenCheck className="h-6 w-6 text-primary" aria-hidden="true" />
-          Studieplan
+          {APP_NAME}
         </div>
         <nav className="flex items-center gap-1" aria-label="Meny">
           <Button asChild variant="ghost">

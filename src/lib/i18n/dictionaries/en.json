@@ -181,5 +181,10 @@
   "ai_usage.calls": "Calls",
   "ai_usage.explain": "The limit counts calls: each time AI does something for you. Tokens are small pieces of text that AI reads and writes, and do not affect your limit. Only calls that succeed count.",
   "ai_usage.error": "Could not load your AI use.",
-  "ai_note.low": "You have {n} AI calls left here this month."
+  "ai_note.low": "You have {n} AI calls left here this month.",
+  "ai_error.not_in_plan": "This AI feature is not in your plan. Nothing was deducted from your month.",
+  "hint.levels.title": "Levels E, C and A",
+  "hint.levels.body": "The exercises and the marking are made by AI. They are guidance, not a grade.",
+  "hint.score.title": "Score",
+  "hint.score.body": "The score comes from AI marking and is guidance, not a grade."
 }

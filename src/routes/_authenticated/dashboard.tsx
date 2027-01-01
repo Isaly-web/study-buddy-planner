@@ -27,9 +27,10 @@ import { VocabularyPracticeDialog } from "@/components/VocabularyPracticeDialog"
 import { VocabularySetDialog } from "@/components/VocabularySetDialog";
 import { analytics } from "@/lib/analytics-sdk";
 import { trackOnce } from "@/lib/analytics";
+import { pageTitle } from "@/lib/app-config";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Mina prov – Studieplan" }] }),
+  head: () => ({ meta: [{ title: pageTitle("Mina prov") }] }),
   component: Dashboard,
 });
 

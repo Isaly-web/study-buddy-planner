@@ -22,6 +22,7 @@ import { Sparkles, Lightbulb, CheckCircle2, Heart, Loader2 } from "lucide-react"
 import { LessonPanel } from "./LessonPanel";
 import { track, trackOnce } from "@/lib/analytics";
 import { AiQuotaNote } from "@/components/AiUsage";
+import { useTranslation } from "@/lib/i18n";
 import { useAiErrorText, useRefreshAiUsage } from "@/hooks/use-ai-usage";
 import { HelpHint } from "@/components/help/HelpHint";
 
@@ -49,6 +50,7 @@ export function ExercisesDialog({
   onOpenChange: (v: boolean) => void;
 }) {
   const refreshAiUsage = useRefreshAiUsage();
+  const { t } = useTranslation();
   const aiError = useAiErrorText();
   const genFn = useServerFn(generateExercises);
   const { data, isLoading, error, refetch } = useQuery({
@@ -75,8 +77,8 @@ export function ExercisesDialog({
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-primary" />
             Instuderingsuppgifter
-            <HelpHint topic="ova--ovningar" title="Nivå E, C och A">
-              Övningarna och rättningen skapas av AI. De är vägledning, inte ett betyg.
+            <HelpHint topic="ova--ovningar" title={t("hint.levels.title")}>
+              {t("hint.levels.body")}
             </HelpHint>
           </DialogTitle>
           <DialogDescription>{taskTitle}</DialogDescription>

@@ -11,9 +11,10 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { AlertCircle } from "lucide-react";
 import { analytics } from "@/lib/analytics-sdk";
 import { trackOnce } from "@/lib/analytics";
+import { pageTitle } from "@/lib/app-config";
 
 export const Route = createFileRoute("/_authenticated/plan")({
-  head: () => ({ meta: [{ title: "Plan – Studieplan" }] }),
+  head: () => ({ meta: [{ title: pageTitle("Plan") }] }),
   component: Plan,
 });
 

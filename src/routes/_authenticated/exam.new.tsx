@@ -15,9 +15,10 @@ import { analytics } from "@/lib/analytics-sdk";
 import { trackOnce } from "@/lib/analytics";
 import { AiQuotaNote } from "@/components/AiUsage";
 import { useAiErrorText, useRefreshAiUsage } from "@/hooks/use-ai-usage";
+import { pageTitle } from "@/lib/app-config";
 
 export const Route = createFileRoute("/_authenticated/exam/new")({
-  head: () => ({ meta: [{ title: "Nytt prov – Studieplan" }] }),
+  head: () => ({ meta: [{ title: pageTitle("Nytt prov") }] }),
   component: NewExam,
 });
 

@@ -36,15 +36,15 @@ function makeClient(tree: Record<string, Entry[]>, opts: { removeError?: boolean
 describe("deleteMyData", () => {
   it("removes screenshots (also in sub-folders), then deletes the rows, then signs out locally", async () => {
     const { client, calls } = makeClient({
-      "feedback-screenshots/u1": [
+      "study-buddy-planner-feedback/u1": [
         { name: "a.png", id: "x" },
         { name: "sub", id: null },
       ],
-      "feedback-screenshots/u1/sub": [{ name: "b.png", id: "y" }],
+      "study-buddy-planner-feedback/u1/sub": [{ name: "b.png", id: "y" }],
     });
     await deleteMyData(client, "u1");
     expect(calls).toEqual([
-      "remove:feedback-screenshots:u1/a.png,u1/sub/b.png",
+      "remove:study-buddy-planner-feedback:u1/a.png,u1/sub/b.png",
       "rpc:delete_account_app_data",
       "signOut:local",
     ]);
@@ -58,13 +58,15 @@ describe("deleteMyData", () => {
 
   it("deletes no rows and does not sign out when the files cannot be removed", async () => {
     const { client, calls } = makeClient(
-      { "feedback-screenshots/u1": [{ name: "a.png", id: "x" }] },
+      { "study-buddy-planner-feedback/u1": [{ name: "a.png", id: "x" }] },
       { removeError: true },
     );
     await expect(deleteMyData(client, "u1")).rejects.toThrow();
     expect(calls.some((c) => c.startsWith("rpc:") || c.startsWith("signOut"))).toBe(false);
   });
 });
+
+const SHARED_BUCKET = "feedback-screenshots";
 
 describe("migrations", () => {
   const dir = join(__dirname, "../../supabase/migrations");
@@ -81,10 +83,13 @@ describe("migrations", () => {
 
   it("covers every storage bucket the migrations create", () => {
     const buckets = [
-      ...sqls.join("\n").matchAll(/insert into storage\.buckets[^;]*?values \('([\w-]+)'/gi),
+      ...sqls.join("\n").matchAll(/insert into storage\.buckets[^;]*?values\s*\('([\w-]+)'/gi),
     ].map((m) => m[1]);
     expect(buckets.length).toBeGreaterThan(0);
-    for (const b of buckets) expect(PHOTO_BUCKETS as readonly string[]).toContain(b);
+    // Shared with other Isaly apps: this app must neither use it nor delete from it.
+    expect(PHOTO_BUCKETS as readonly string[]).not.toContain(SHARED_BUCKET);
+    for (const b of buckets.filter((b) => b !== SHARED_BUCKET))
+      expect(PHOTO_BUCKETS as readonly string[]).toContain(b);
   });
 
   it("never touches auth.users", () => {

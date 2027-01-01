@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { FEEDBACK_BUCKET } from "@/lib/app-config";
 
 const HUB_BASE = "https://feedback.isaly.se";
 
@@ -45,9 +46,9 @@ export const submitFeedback = createServerFn({ method: "POST" })
 
     let screenshotUrl: string | null = null;
     if (data.screenshot_path) {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { data: signed, error } = await supabaseAdmin.storage
-        .from("feedback-screenshots")
+      // The person's own session: the bucket's policies allow only files in their own folder.
+      const { data: signed, error } = await context.supabase.storage
+        .from(FEEDBACK_BUCKET)
         .createSignedUrl(data.screenshot_path, 60 * 60 * 24 * 365);
       if (error) {
         console.warn("[FeedbackHub] signed url failed", error.message);

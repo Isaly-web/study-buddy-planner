@@ -139,12 +139,16 @@ export async function startAiCall<T>(
   const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const limits = aiLimits(deps.env);
   const tier = aiTierFor(userId);
+  const limit = AI_MONTHLY_QUOTA[tier][feature];
   const requestId = randomUUID();
 
   const deny = async (why: string, code: AiErrorCode): Promise<never> => {
     await telemetry({ eventName: "ai_quota_denied", properties: { feature, tier, why } });
     throw new AiError(code);
   };
+
+  // A limit of 0 is not a used-up allowance: the person must not be told to wait for next month.
+  if (limit <= 0) return deny("not_in_plan", "not_in_plan");
 
   let admin: SupabaseClient;
   let result: unknown;
@@ -155,7 +159,7 @@ export async function startAiCall<T>(
       p_user_id: userId,
       p_feature: feature,
       p_tier: tier,
-      p_limit: AI_MONTHLY_QUOTA[tier][feature],
+      p_limit: limit,
       p_daily_limit: limits.daily,
       p_per_minute_limit: limits.perMinute,
     });

@@ -181,5 +181,10 @@
   "ai_usage.calls": "Anrop",
   "ai_usage.explain": "Gränsen räknar anrop: varje gång AI gör något åt dig. Tokens är små textbitar som AI läser och skriver, och påverkar inte din gräns. Bara anrop som lyckas räknas.",
   "ai_usage.error": "Kunde inte hämta din AI-användning.",
-  "ai_note.low": "Du har {n} AI-anrop kvar här den här månaden."
+  "ai_note.low": "Du har {n} AI-anrop kvar här den här månaden.",
+  "ai_error.not_in_plan": "Den här AI-funktionen ingår inte i din plan. Inget har dragits från din månad.",
+  "hint.levels.title": "Nivå E, C och A",
+  "hint.levels.body": "Övningarna och rättningen skapas av AI. De är vägledning, inte ett betyg.",
+  "hint.score.title": "Poäng",
+  "hint.score.body": "Poängen kommer från AI-rättning och är vägledning, inte ett betyg."
 }

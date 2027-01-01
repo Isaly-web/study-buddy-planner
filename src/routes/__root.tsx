@@ -24,6 +24,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { LanguageProvider, useTranslation } from "@/lib/i18n";
 import { FeedbackButton } from "@/components/FeedbackButton";
+import { APP_NAME } from "@/lib/app-config";
 
 function NotFoundComponent() {
   const { t } = useTranslation();
@@ -89,7 +90,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       // Fallbacks. Public pages set their own title, description and share tags (public-pages.ts).
-      { title: "Studieplan" },
+      { title: APP_NAME },
       { name: "author", content: "Isaly" },
       { name: "theme-color", content: "#3d7fac" },
     ],

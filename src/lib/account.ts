@@ -1,7 +1,7 @@
 // "Radera mina uppgifter": deletes the signed-in person's Studieplan data and nothing else.
 //
-// 1. The person's feedback screenshots in the private bucket `feedback-screenshots` (folder =
-//    user id, see supabase/migrations/20260911173419_feedback_screenshots_bucket.sql) are removed
+// 1. The person's feedback screenshots in this app's own private bucket (folder = user
+//    id, see supabase/migrations/20270101190000_own_feedback_bucket.sql) are removed
 //    first, with the person's own session. SQL cannot do this: deleting storage.objects rows
 //    leaves the files in the object store. If this step fails nothing else is deleted, so the
 //    person can simply try again.
@@ -10,8 +10,9 @@
 // 3. The shared Isaly login (auth.users) is NEVER deleted from here: it is shared by every Isaly
 //    app. Signing out uses scope "local" so the person stays signed in in the other Isaly apps.
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { FEEDBACK_BUCKET } from "@/lib/app-config";
 
-export const PHOTO_BUCKETS = ["feedback-screenshots"] as const;
+export const PHOTO_BUCKETS = [FEEDBACK_BUCKET] as const;
 
 const LIST_PAGE = 100;
 const REMOVE_BATCH = 100;
