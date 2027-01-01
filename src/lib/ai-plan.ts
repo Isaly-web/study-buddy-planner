@@ -18,12 +18,12 @@ export type AiTier = "beta";
 /** Calls per person, feature and calendar month (UTC). */
 export const AI_MONTHLY_QUOTA: Record<AiTier, Record<AiFeature, number>> = {
   beta: {
-    study_plan: 20,
-    exercises: 60,
-    tutor: 300,
-    lesson: 60,
-    lesson_audio: 30,
-    vocabulary_import: 30,
+    study_plan: 10,
+    exercises: 30,
+    tutor: 150,
+    lesson: 30,
+    lesson_audio: 10,
+    vocabulary_import: 10,
   },
 };
 

@@ -13,8 +13,8 @@ Follows "AI usage and quotas" in the
 | Events `ai_call` and `ai_quota_denied`           | `src/lib/ai-telemetry.server.ts`                         |
 | Tests against a real database (CI job "db")      | `scripts/db/verify-ai-usage.sh`                          |
 
-The limits are a first proposal, not yet decided by Isaly. The help centre and the account page
-read them from the same file, so changing them there is enough.
+Isaly decided the limits on 2027-01-01, sized for unpaid (beta) use. The help centre and the
+account page read them from the same file, so changing them there is enough.
 
 ## Settings
 
