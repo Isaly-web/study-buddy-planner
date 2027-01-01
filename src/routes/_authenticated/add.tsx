@@ -15,9 +15,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { trackOnce } from "@/lib/analytics";
 import { ArrowLeft, BookOpenText, GraduationCap, ListChecks, Sparkles } from "lucide-react";
+import { pageTitle } from "@/lib/app-config";
 
 export const Route = createFileRoute("/_authenticated/add")({
-  head: () => ({ meta: [{ title: "Lägg till – Studieplan" }] }),
+  head: () => ({ meta: [{ title: pageTitle("Lägg till") }] }),
   component: AddGoal,
 });
 

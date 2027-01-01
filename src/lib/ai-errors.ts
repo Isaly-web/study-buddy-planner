@@ -3,7 +3,14 @@
 // errors and allowance limits are separate messages, and no provider text is ever included.
 import { nextUtcMonthStart } from "@/lib/ai-plan";
 
-export const AI_ERROR_CODES = ["used_up", "busy", "unavailable", "failed", "unreadable"] as const;
+export const AI_ERROR_CODES = [
+  "not_in_plan",
+  "used_up",
+  "busy",
+  "unavailable",
+  "failed",
+  "unreadable",
+] as const;
 export type AiErrorCode = (typeof AI_ERROR_CODES)[number];
 
 const PREFIX = "ai_error:";

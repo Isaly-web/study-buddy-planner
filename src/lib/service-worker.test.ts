@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { APP_NAME, pageTitle } from "./app-config";
 import { Route } from "../routes/sw[.]js";
 import { NAVIGATION_TIMEOUT_MS, OFFLINE_URL, buildServiceWorker } from "./service-worker";
 
@@ -123,6 +124,13 @@ describe("web app manifest", () => {
   it("has the fields installation needs", () => {
     for (const key of ["name", "short_name", "id", "start_url"]) expect(manifest[key]).toBeTruthy();
     expect(manifest.display).toBe("standalone");
+  });
+
+  it("uses the app's name, as the offline page does", () => {
+    expect(manifest.name.split(" – ")[0]).toBe(APP_NAME);
+    expect(manifest.short_name).toBe(APP_NAME);
+    expect(APP_NAME.length).toBeLessThanOrEqual(12);
+    expect(readFileSync(`public${OFFLINE_URL}`, "utf8")).toContain(pageTitle("Offline"));
   });
 
   it("lists 192 and 512 px icons with the size they claim", () => {

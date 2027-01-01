@@ -104,6 +104,23 @@ describe("runAiCall", () => {
     expect(s.events.map((e) => e.eventName)).toEqual(["ai_quota_denied"]);
   });
 
+  it("a feature that is not in the plan is refused before anything is reserved", async () => {
+    const s = setup();
+    const send = vi.fn();
+    const before = AI_MONTHLY_QUOTA.beta.tutor;
+    AI_MONTHLY_QUOTA.beta.tutor = 0;
+    try {
+      await expect(call(s, send)).rejects.toThrow("ai_error:not_in_plan");
+    } finally {
+      AI_MONTHLY_QUOTA.beta.tutor = before;
+    }
+    expect(send).not.toHaveBeenCalled();
+    expect(s.rpc).not.toHaveBeenCalled();
+    expect(s.events).toMatchObject([
+      { eventName: "ai_quota_denied", properties: { why: "not_in_plan" } },
+    ]);
+  });
+
   it("resends once, as the same call, when the provider is briefly unavailable", async () => {
     const s = setup();
     const send = vi

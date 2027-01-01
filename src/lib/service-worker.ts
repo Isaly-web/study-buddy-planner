@@ -11,6 +11,8 @@
 // - Brand icons and the favicon are stale-while-revalidate.
 // - Everything else (API routes, server functions, Supabase, other origins, non-GET) is untouched.
 
+import { APP_NAME } from "@/lib/app-config";
+
 export const OFFLINE_URL = "/offline.html";
 export const NAVIGATION_TIMEOUT_MS = 10000;
 
@@ -121,7 +123,7 @@ self.addEventListener("push", (event) => {
     data = { body: event.data ? event.data.text() : "" };
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || "Studieplan", {
+    self.registration.showNotification(data.title || ${JSON.stringify(APP_NAME)}, {
       body: data.body || "",
       icon: "/icon-192.png",
       badge: "/favicon-32x32.png",

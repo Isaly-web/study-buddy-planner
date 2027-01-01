@@ -20,9 +20,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { deleteMyData } from "@/lib/account";
 import { resetAppAccountBootstrap } from "@/lib/ensure-app-account";
 import { useTranslation } from "@/lib/i18n";
+import { pageTitle } from "@/lib/app-config";
 
 export const Route = createFileRoute("/_authenticated/account")({
-  head: () => ({ meta: [{ title: "Konto – Studieplan" }] }),
+  head: () => ({ meta: [{ title: pageTitle("Konto") }] }),
   component: AccountPage,
 });
 

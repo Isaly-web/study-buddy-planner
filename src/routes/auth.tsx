@@ -17,7 +17,7 @@ import { analytics } from "@/lib/analytics-sdk";
 import { authErrorText, authText, rememberRedirect, safeRedirect } from "@/lib/auth-text";
 import { useTranslation } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { SUPPORT_MAILTO } from "@/lib/app-config";
+import { APP_NAME, SUPPORT_MAILTO, pageTitle } from "@/lib/app-config";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>): { redirect?: string; mode?: "signup" } => ({
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/auth")({
   }),
   head: () => ({
     meta: [
-      { title: "Logga in – Studieplan" },
+      { title: pageTitle("Logga in") },
       {
         name: "description",
         content: "Logga in eller skapa konto för att börja planera dina prov.",
@@ -161,7 +161,7 @@ function AuthPage() {
           className="mb-6 flex items-center justify-center gap-2 text-lg font-semibold text-foreground"
         >
           <BookOpenCheck className="h-6 w-6 text-primary" aria-hidden="true" />
-          Studieplan
+          {APP_NAME}
         </Link>
         <Card className="space-y-4 p-6">
           {choosing && (

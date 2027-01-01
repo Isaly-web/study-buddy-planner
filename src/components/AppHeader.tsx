@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useTranslation } from "@/lib/i18n";
+import { APP_NAME } from "@/lib/app-config";
 
 export function AppHeader() {
   const navigate = useNavigate();
@@ -24,7 +25,7 @@ export function AppHeader() {
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-y-2 px-4 py-3 sm:px-6">
         <Link to="/dashboard" className="flex items-center gap-2 font-semibold">
           <BookOpenCheck className="h-5 w-5 text-primary" />
-          Studieplan
+          {APP_NAME}
         </Link>
         <div className="flex items-center gap-1">
           <LanguageSwitcher />

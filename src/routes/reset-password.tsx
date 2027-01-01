@@ -9,11 +9,12 @@ import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/PasswordInput";
 import { authErrorText, authText } from "@/lib/auth-text";
 import { useTranslation } from "@/lib/i18n";
+import { pageTitle } from "@/lib/app-config";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "Nytt lösenord – Studieplan" },
+      { title: pageTitle("Nytt lösenord") },
       { name: "description", content: "Välj ett nytt lösenord för ditt Isaly-konto." },
       { name: "robots", content: "noindex" },
     ],

@@ -1,8 +1,10 @@
 {
-  "name": "Study Buddy Planner",
+  "name": "Studieplan – plugga inför prov, dag för dag",
   "short_name": "Studieplan",
-  "description": "Study Buddy Planner creates personalized daily study plans for students to prepare for exams.",
+  "description": "En plan för varje dag fram till provet, med övningar, glosor och genomgångar.",
+  "lang": "sv",
   "id": "/",
+  "scope": "/",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f7f5ef",

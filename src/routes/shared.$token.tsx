@@ -6,10 +6,11 @@ import { ExamView } from "@/components/ExamView";
 import { BookOpenCheck } from "lucide-react";
 import { useEffect } from "react";
 import { track } from "@/lib/analytics";
+import { pageTitle } from "@/lib/app-config";
 
 export const Route = createFileRoute("/shared/$token")({
   head: () => ({
-    meta: [{ title: "Studieplan – delad vy" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: pageTitle("Delad plan") }, { name: "robots", content: "noindex" }],
   }),
   component: SharedPage,
 });
@@ -30,7 +31,7 @@ function SharedPage() {
       <header className="border-b bg-card">
         <div className="mx-auto flex max-w-4xl items-center gap-2 px-4 py-3 font-semibold sm:px-6">
           <BookOpenCheck className="h-5 w-5 text-primary" />
-          Studieplan – delad vy
+          {pageTitle("Delad plan")}
         </div>
       </header>
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">

@@ -3,6 +3,7 @@ import { aiErrorCode } from "@/lib/ai-errors";
 
 const VOICE = "alloy";
 const HTTP_STATUS = {
+  not_in_plan: 403,
   used_up: 429,
   busy: 429,
   unavailable: 503,

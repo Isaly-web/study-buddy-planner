@@ -28,6 +28,8 @@ import {
 } from "@/components/ui/select";
 import { submitFeedback } from "@/lib/feedback.functions";
 import { APP_VERSION, detectOs, detectDevice } from "@/lib/app-version";
+import { FEEDBACK_BUCKET } from "@/lib/app-config";
+import { analyticsPath } from "@/lib/analytics";
 
 type Category = "bug" | "suggestion" | "question" | "other";
 
@@ -103,13 +105,14 @@ export function FeedbackButton() {
           "png";
         screenshotPath = `${user.id}/${crypto.randomUUID()}.${ext}`;
         const { error: upErr } = await supabase.storage
-          .from("feedback-screenshots")
+          .from(FEEDBACK_BUCKET)
           .upload(screenshotPath, screenshot, { upsert: false, contentType: screenshot.type });
         if (upErr) throw new Error(`Kunde inte ladda upp skärmdumpen: ${upErr.message}`);
       }
 
       const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
-      const page_url = typeof window !== "undefined" ? window.location.href : location.pathname;
+      // Without query, hash and the secret token of a shared link.
+      const page_url = window.location.origin + analyticsPath(location.pathname);
 
       return submitFn({
         data: {

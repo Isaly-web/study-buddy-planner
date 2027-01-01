@@ -13,11 +13,12 @@ import {
   categoryLabel,
   formatDateTime,
 } from "@/lib/feedback";
+import { pageTitle } from "@/lib/app-config";
 
 export const Route = createFileRoute("/_authenticated/feedback/$id")({
   head: () => ({
     meta: [
-      { title: "Feedback – Studieplan" },
+      { title: pageTitle("Feedback") },
       { name: "description", content: "Detaljer och konversation för din feedback." },
     ],
   }),

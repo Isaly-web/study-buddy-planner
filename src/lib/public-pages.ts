@@ -1,6 +1,7 @@
 // Public pages and search engines (Isaly App Foundation, "Public pages and discoverability"): one
 // list that the sitemap, the page heads and the noindex rule all follow. Help articles are added
 // from the help content, so a new article is in the sitemap by itself.
+import { APP_NAME, pageTitle } from "@/lib/app-config";
 import { HELP_CONTENT, faqItems, findSection } from "@/lib/help/content";
 
 export const SITE_URL = "https://study.buddy.planner.isaly.se";
@@ -8,21 +9,21 @@ export const OG_IMAGE = `${SITE_URL}/og-image.png`;
 
 export const PUBLIC_PAGES = {
   "/": {
-    title: "Studieplan – plugga inför prov, dag för dag",
+    title: `${APP_NAME} – plugga inför prov, dag för dag`,
     description:
       "Berätta vad provet handlar om så får du en plan för varje dag fram till provdagen, med övningar på E-, C- och A-nivå, glosor och genomgångar.",
   },
   "/help": {
-    title: "Hjälp – Studieplan",
+    title: pageTitle("Hjälp"),
     description:
       "Så fungerar Studieplan: skapa en studieplan inför prov, öva med AI, träna glosor och dela planen med en vuxen.",
   },
   "/privacy": {
-    title: "Integritetspolicy – Studieplan",
+    title: pageTitle("Integritetspolicy"),
     description: "Hur Studieplan behandlar personuppgifter.",
   },
   "/terms": {
-    title: "Användarvillkor – Studieplan",
+    title: pageTitle("Användarvillkor"),
     description: "Villkor för att använda Studieplan.",
   },
 } as const;
@@ -65,6 +66,7 @@ function head(path: string, title: string, description: string) {
       { name: "description", content: description },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
+      { property: "og:site_name", content: APP_NAME },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "sv_SE" },
       { property: "og:url", content: url },
@@ -87,10 +89,10 @@ export function publicPageHead(path: PublicPath) {
 
 export function helpArticleHead(categoryId: string, sectionId: string) {
   const section = findSection("sv", categoryId, sectionId);
-  if (!section) return { meta: [{ title: "Hjälp – Studieplan" }] };
+  if (!section) return { meta: [{ title: pageTitle("Hjälp") }] };
   const faq = faqItems(section);
   return {
-    ...head(helpPath(categoryId, sectionId), `${section.title} – Studieplan`, section.summary),
+    ...head(helpPath(categoryId, sectionId), pageTitle(section.title), section.summary),
     scripts: faq.length
       ? [
           jsonLd({

@@ -1,4 +1,4 @@
-# Post-merge checklist — Study Buddy Planner
+# Post-merge checklist — Studieplan
 
 Copy this into the PR (as a comment) or an issue after merging to `main`, fill it in, and tick
 what applies. Write "N/A" for the rest. Never paste secret values — names only.
