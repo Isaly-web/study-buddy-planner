@@ -84,6 +84,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The server renders Swedish; keep <html lang> in step with what is shown.
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   const setLanguage = (code: string) => {
     if (!LANGUAGES.some((l) => l.code === code)) return;
     setLanguageState(code);

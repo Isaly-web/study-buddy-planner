@@ -18,8 +18,8 @@ function SharedPage() {
   const { token } = Route.useParams();
   const fn = useServerFn(getSharedExam);
   useEffect(() => {
-    track("share_link_opened", { token_prefix: token.slice(0, 8) });
-  }, [token]);
+    track("share_link_opened");
+  }, []);
   const { data, isLoading, error } = useQuery({
     queryKey: ["shared", token],
     queryFn: () => fn({ data: { token } }),

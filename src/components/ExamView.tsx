@@ -211,7 +211,6 @@ export function ExamView({
                               analytics.track("task_completed", {
                                 task_id: t.id,
                                 exam_id: exam.id,
-                                subject: exam.subject,
                                 source: "exam_view",
                               });
                             }
@@ -237,7 +236,6 @@ export function ExamView({
                               analytics.track("study_session_started", {
                                 task_id: t.id,
                                 exam_id: exam.id,
-                                subject: exam.subject,
                               });
                               setExercise({ id: t.id, title: t.title });
                             }}

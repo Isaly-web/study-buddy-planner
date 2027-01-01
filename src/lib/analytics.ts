@@ -10,9 +10,14 @@ function isBrowser() {
   return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
 }
 
+/** The path without query and without the secret token of a shared link. */
+export function analyticsPath(pathname: string): string {
+  return pathname.replace(/^\/shared\/.+/, "/shared/:token");
+}
+
 export function track(event: string, properties: AnalyticsProperties = {}) {
   if (typeof window === "undefined") return;
-  const props = { path: window.location.pathname, ...properties };
+  const props = { path: analyticsPath(window.location.pathname), ...properties };
   analytics.track(event, props);
 }
 

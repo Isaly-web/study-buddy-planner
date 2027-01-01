@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getStats } from "@/lib/stats.functions";
+import { HelpHint } from "@/components/help/HelpHint";
 import { AppHeader } from "@/components/AppHeader";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -70,7 +71,12 @@ function StatsPage() {
 
             {/* Per nivå */}
             <Card className="p-5">
-              <h2 className="mb-3 text-lg font-semibold">Rätt/fel per betygsnivå</h2>
+              <h2 className="mb-3 text-lg font-semibold">
+                Rätt/fel per betygsnivå{" "}
+                <HelpHint topic="ova--statistik" title="Poäng">
+                  Poängen kommer från AI-rättning och är vägledning, inte ett betyg.
+                </HelpHint>
+              </h2>
               {data.perLevel.every((l) => l.attempts === 0) ? (
                 <Empty text="Gör några övningar för att se rättningsstatistik." />
               ) : (

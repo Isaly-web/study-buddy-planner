@@ -10,6 +10,13 @@ Legal text is not ours to invent: a `<Todo>` marker on the privacy and terms pag
 
 This project is connected to Lovable (see `AGENTS.md`): never rewrite published git history (no force-push, rebase or amend of pushed commits), and keep the connected branch in a working state.
 
+## Where things are
+
+- AI: every call goes through `src/lib/ai-gateway.server.ts`; limits per feature are in `src/lib/ai-plan.ts`. See `docs/ai-usage.md`.
+- Help centre: `src/lib/help/{sv,en}.ts`, same structure in both. Update it in the same PR as the feature.
+- A new public page goes in `src/lib/public-pages.ts` (sitemap, metadata, `noindex`); a new signed-in page in `public/robots.txt` (tested).
+- Environment variable names: `.env.example`.
+
 ## Commands
 
 CI (`.github/workflows/ci.yml`, on pull requests) runs these, all blocking:
@@ -22,4 +29,5 @@ bunx prettier --check .         # CI: formatting
 bun run lint --max-warnings 0
 bunx vitest run                 # tests
 bunx tsc --noEmit -p .          # typecheck
+scripts/db/verify-ai-usage.sh   # AI usage migration, needs a local PostgreSQL (PGHOST=localhost)
 ```

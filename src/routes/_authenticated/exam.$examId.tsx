@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { trackOnce } from "@/lib/analytics";
 import { useServerFn } from "@tanstack/react-start";
 import { getExam, toggleTask } from "@/lib/exams.functions";
 import { AppHeader } from "@/components/AppHeader";
@@ -26,7 +27,8 @@ function ExamDetail() {
 
   const toggle = useMutation({
     mutationFn: (v: { task_id: string; done: boolean }) => toggleFn({ data: v }),
-    onSuccess: () => {
+    onSuccess: (_res, variables) => {
+      if (variables.done) trackOnce("first_core_action", { source: "task" });
       qc.invalidateQueries({ queryKey: ["exam", examId] });
       qc.invalidateQueries({ queryKey: ["today"] });
       qc.invalidateQueries({ queryKey: ["exams"] });

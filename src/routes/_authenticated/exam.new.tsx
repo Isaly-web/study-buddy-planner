@@ -12,6 +12,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Sparkles } from "lucide-react";
 import { analytics } from "@/lib/analytics-sdk";
+import { trackOnce } from "@/lib/analytics";
+import { AiQuotaNote } from "@/components/AiUsage";
+import { useAiErrorText, useRefreshAiUsage } from "@/hooks/use-ai-usage";
 
 export const Route = createFileRoute("/_authenticated/exam/new")({
   head: () => ({ meta: [{ title: "Nytt prov – Studieplan" }] }),
@@ -20,6 +23,8 @@ export const Route = createFileRoute("/_authenticated/exam/new")({
 
 function NewExam() {
   const navigate = useNavigate();
+  const refreshAiUsage = useRefreshAiUsage();
+  const aiError = useAiErrorText();
   const createFn = useServerFn(createExam);
   const [subject, setSubject] = useState("");
   const [grade, setGrade] = useState("");
@@ -36,13 +41,13 @@ function NewExam() {
     onSuccess: (res) => {
       analytics.track("plan_created", {
         exam_id: res.id,
-        subject: subject.trim(),
-        grade: grade.trim() || null,
       });
+      trackOnce("onboarding_completed", { goal_type: "exam" });
       toast.success("Studieplan skapad!");
       navigate({ to: "/exam/$examId", params: { examId: res.id } });
     },
-    onError: (e: any) => toast.error(e?.message ?? "Kunde inte skapa plan"),
+    onSettled: refreshAiUsage,
+    onError: (e: unknown) => toast.error(aiError(e, "Kunde inte skapa planen. Försök igen.")),
   });
 
   const minDate = (() => {
@@ -121,6 +126,7 @@ function NewExam() {
               />
             </div>
 
+            <AiQuotaNote feature="study_plan" />
             <Button type="submit" size="lg" className="w-full" disabled={create.isPending}>
               {create.isPending ? (
                 "Skapar plan…"

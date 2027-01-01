@@ -54,11 +54,8 @@ export default tseslint.config(
     files: [
       "src/components/ExercisesDialog.tsx",
       "src/components/LessonPanel.tsx",
-      "src/components/PodcastPlayer.tsx",
       "src/lib/exams.functions.ts",
       "src/lib/vocabulary.functions.ts",
-      "src/routes/_authenticated/exam.new.tsx",
-      "src/routes/auth.tsx",
     ],
     rules: { "@typescript-eslint/no-explicit-any": "off" },
   },

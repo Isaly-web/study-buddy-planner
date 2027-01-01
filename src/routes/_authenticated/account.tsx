@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { AiUsageCard } from "@/components/AiUsage";
 import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -52,6 +53,14 @@ function AccountPage() {
         <Card className="p-5">
           <h2 className="font-semibold">{t("account_email")}</h2>
           <p className="mt-1 text-muted-foreground">{user.email}</p>
+        </Card>
+        <AiUsageCard />
+        <Card className="p-5">
+          <h2 className="font-semibold">{t("help")}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{t("account_help_body")}</p>
+          <Link to="/help" className="mt-2 inline-block text-sm underline">
+            {t("account_help_link")}
+          </Link>
         </Card>
         <Card className="space-y-3 border-destructive/40 p-5">
           <h2 className="font-semibold">{t("account_delete_title")}</h2>

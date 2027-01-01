@@ -26,6 +26,7 @@ import { ExercisesDialog } from "@/components/ExercisesDialog";
 import { VocabularyPracticeDialog } from "@/components/VocabularyPracticeDialog";
 import { VocabularySetDialog } from "@/components/VocabularySetDialog";
 import { analytics } from "@/lib/analytics-sdk";
+import { trackOnce } from "@/lib/analytics";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Mina prov – Studieplan" }] }),
@@ -60,6 +61,7 @@ function Dashboard() {
     mutationFn: (v: { task_id: string; done: boolean }) => toggleFn({ data: v }),
     onSuccess: (_res, variables) => {
       if (variables.done) {
+        trackOnce("first_core_action", { source: "task" });
         analytics.track("task_completed", { task_id: variables.task_id, source: "dashboard" });
       }
       qc.invalidateQueries({ queryKey: ["today"] });

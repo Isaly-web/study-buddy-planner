@@ -47,6 +47,7 @@
 - [ ] Privacy page lists only subprocessors the code actually uses; no invented legal facts (`[TODO: …]` markers stay)
 - [ ] Emails that can be unsubscribed from keep the unsubscribe link and `List-Unsubscribe` headers; suppressed addresses are never emailed
 - [ ] Sign-in/sign-up behaves as in the Isaly App Foundation (an existing account sent to sign-in, errors translated, same password rules) — or N/A: no auth change
+- [ ] Public pages follow "Public pages and discoverability" (only real facts; new public URLs in the sitemap; signed-in, `/auth`, invite/token and API routes `noindex`; title, description, canonical and OG tags per public page) — or N/A: no public page or route change
 - [ ] Swedish copy checked; new strings follow the existing i18n approach in the file
 - [ ] Works on a phone-sized screen and is keyboard accessible
 - [ ] Logged-in app offers install via the foundation install prompt (reference: `src/components/install-app-prompt.tsx` + `src/lib/pwa-install.ts`; copy as is, keep strings in sv/en, no store links unless real listings exist) and `site.webmanifest` has `id`, `start_url`, `display: standalone` and 192/512px icons — or N/A: not installable
@@ -56,6 +57,12 @@
 - [ ] All AI requests go through the shared AI gateway/call helpers and respect the request budget
 - [ ] Features degrade gracefully when AI is off, out of budget or failing; the core app never depends on it
 - [ ] Prompts and logs contain no API keys or user content
+- [ ] AI usage and quotas: every user AI call is reserved atomically on the server before it is sent, recorded with the model that answered and its input/output tokens, and failed calls and retries are never counted
+- [ ] Users can see their AI usage (calls used and left per feature or model, tokens, reset date), and quota and error messages say whether anything was counted
+
+**Plans and payments** (skip if no plan, price or payment code changed)
+
+- [ ] Plans and payments follow "Plans, subscriptions and payments" (plan and billing columns written by the server only; one plan function; webhook signed and idempotent; prices from the shared constant; nothing deleted when a plan lapses) — or N/A: no plan, price or payment change
 
 ## Deployment notes
 

@@ -8,6 +8,8 @@ import { Card } from "@/components/ui/card";
 import { BookOpen, Headphones, Lightbulb, Loader2, RefreshCcw, Sparkles } from "lucide-react";
 import { PodcastPlayer } from "./PodcastPlayer";
 import { track } from "@/lib/analytics";
+import { AiQuotaNote } from "@/components/AiUsage";
+import { useAiErrorText, useRefreshAiUsage } from "@/hooks/use-ai-usage";
 
 type Mode = "read" | "listen" | "examples";
 
@@ -22,15 +24,18 @@ export function LessonPanel({
 }) {
   const [mode, setMode] = useState<Mode | null>(null);
   const [level, setLevel] = useState(1);
+  const refreshAiUsage = useRefreshAiUsage();
+  const aiError = useAiErrorText();
   const genFn = useServerFn(generateLesson);
   const mutation = useMutation({
     mutationFn: (v: { mode: Mode; level: number }) =>
       genFn({ data: { task_id: taskId, mode: v.mode, level: v.level, focus_prompt: focusPrompt } }),
+    onSettled: refreshAiUsage,
   });
 
   useEffect(() => {
-    track("lesson_opened", { task_id: taskId, focus_prompt: focusPrompt });
-  }, [taskId, focusPrompt]);
+    track("lesson_opened", { task_id: taskId });
+  }, [taskId]);
 
   const start = (m: Mode, lvl = 1) => {
     setMode(m);
@@ -65,13 +70,23 @@ export function LessonPanel({
               <Lightbulb className="h-4 w-4" /> Se exempel
             </Button>
           </div>
+          <div className="mt-2">
+            <AiQuotaNote feature="lesson" />
+          </div>
         </>
       ) : mutation.isPending ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="h-3.5 w-3.5 animate-spin" /> Förbereder genomgången…
         </p>
       ) : mutation.error ? (
-        <p className="text-sm text-destructive">Kunde inte skapa genomgången. Försök igen.</p>
+        <div className="space-y-2">
+          <p role="alert" className="text-sm text-destructive">
+            {aiError(mutation.error, "Kunde inte skapa genomgången. Försök igen.")}
+          </p>
+          <Button variant="outline" size="sm" onClick={() => setMode(null)}>
+            Tillbaka
+          </Button>
+        </div>
       ) : data ? (
         <div>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">

@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { trackOnce } from "@/lib/analytics";
 import { ArrowLeft, BookOpenText, GraduationCap, ListChecks, Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/add")({
@@ -138,6 +139,7 @@ function VocabularyDeckForm({
   const create = useMutation({
     mutationFn: (v: { subject: string; title: string }) => createFn({ data: v }),
     onSuccess: (res) => {
+      trackOnce("onboarding_completed", { goal_type: "vocabulary" });
       toast.success("Ordlistan är skapad!");
       onCreated({ id: res.id, title: res.title });
     },
@@ -214,6 +216,7 @@ function AssignmentForm({ onBack }: { onBack: () => void }) {
     mutationFn: (v: { subject: string; description: string; due_date: string }) =>
       createFn({ data: v }),
     onSuccess: (res) => {
+      trackOnce("onboarding_completed", { goal_type: "assignment" });
       toast.success("Läxan är tillagd!");
       navigate({ to: "/exam/$examId", params: { examId: res.id } });
     },

@@ -1,18 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage, Todo, type LegalSection } from "@/components/legal/LegalPage";
 import { APP_NAME, SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/app-config";
+import { publicPageHead } from "@/lib/public-pages";
 
 // Structure only — the binding legal/business wording must come from Isaly.
 // Everything marked <Todo> is a placeholder, not a commitment.
 
 export const Route = createFileRoute("/terms")({
   component: TermsPage,
-  head: () => ({
-    meta: [
-      { title: `Användarvillkor – ${APP_NAME}` },
-      { name: "description", content: `Villkor för att använda ${APP_NAME}.` },
-    ],
-  }),
+  head: () => publicPageHead("/terms"),
 });
 
 const sections: LegalSection[] = [

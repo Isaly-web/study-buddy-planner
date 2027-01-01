@@ -24,6 +24,8 @@ import { Label } from "@/components/ui/label";
 import { ClipboardPaste, Image as ImageIcon, FileText, Plus, Trash2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "@/lib/i18n";
+import { AiQuotaNote } from "@/components/AiUsage";
+import { useAiErrorText, useRefreshAiUsage } from "@/hooks/use-ai-usage";
 
 type ReviewRow = DedupedImportCandidate & { id: string; selected: boolean };
 
@@ -53,6 +55,8 @@ export function VocabularyImportPanel({
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
+  const refreshAiUsage = useRefreshAiUsage();
+  const aiError = useAiErrorText();
 
   const [step, setStep] = useState<ImportStep>("input");
   const [inputMethod, setInputMethod] = useState<InputMethod>("paste");
@@ -74,7 +78,7 @@ export function VocabularyImportPanel({
   }
 
   function onExtractError(error: unknown) {
-    setErrorMessage(error instanceof Error ? error.message : t("vocabulary_import_generic_error"));
+    setErrorMessage(aiError(error, t("vocabulary_import_generic_error")));
     setStep("error");
   }
 
@@ -82,6 +86,7 @@ export function VocabularyImportPanel({
     mutationFn: (text: string) => textFn({ data: { text } }),
     onSuccess: (res) => onExtracted(res.words),
     onError: onExtractError,
+    onSettled: refreshAiUsage,
   });
 
   const imageMutation = useMutation({
@@ -91,12 +96,14 @@ export function VocabularyImportPanel({
     }) => imageFn({ data: v }),
     onSuccess: (res) => onExtracted(res.words),
     onError: onExtractError,
+    onSettled: refreshAiUsage,
   });
 
   const pdfMutation = useMutation({
     mutationFn: (pdf_data_url: string) => pdfFn({ data: { pdf_data_url } }),
     onSuccess: (res) => onExtracted(res.words),
     onError: onExtractError,
+    onSettled: refreshAiUsage,
   });
 
   const saveMutation = useMutation({
@@ -297,6 +304,8 @@ export function VocabularyImportPanel({
           <FileText className="h-3.5 w-3.5" /> {t("vocabulary_import_method_pdf")}
         </Button>
       </div>
+
+      <AiQuotaNote feature="vocabulary_import" />
 
       {inputMethod === "paste" ? (
         <div className="space-y-2">

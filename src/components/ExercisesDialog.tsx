@@ -20,7 +20,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Lightbulb, CheckCircle2, Heart, Loader2 } from "lucide-react";
 import { LessonPanel } from "./LessonPanel";
-import { track } from "@/lib/analytics";
+import { track, trackOnce } from "@/lib/analytics";
+import { AiQuotaNote } from "@/components/AiUsage";
+import { useAiErrorText, useRefreshAiUsage } from "@/hooks/use-ai-usage";
+import { HelpHint } from "@/components/help/HelpHint";
 
 const levelStyles: Record<"E" | "C" | "A", string> = {
   E: "bg-emerald-100 text-emerald-800",
@@ -45,19 +48,25 @@ export function ExercisesDialog({
   open: boolean;
   onOpenChange: (v: boolean) => void;
 }) {
+  const refreshAiUsage = useRefreshAiUsage();
+  const aiError = useAiErrorText();
   const genFn = useServerFn(generateExercises);
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["exercises", taskId],
-    queryFn: () => genFn({ data: { task_id: taskId! } }),
+    queryFn: () => genFn({ data: { task_id: taskId! } }).finally(refreshAiUsage),
     enabled: open && !!taskId,
     staleTime: 1000 * 60 * 30,
+    // Each run is an AI call that counts: only ever on the user's own action.
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
   useEffect(() => {
     if (open && taskId && data) {
-      track("exercise_started", { task_id: taskId, task_title: taskTitle });
+      track("exercise_started", { task_id: taskId });
     }
-  }, [open, taskId, taskTitle, data]);
+  }, [open, taskId, data]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -66,6 +75,9 @@ export function ExercisesDialog({
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-primary" />
             Instuderingsuppgifter
+            <HelpHint topic="ova--ovningar" title="Nivå E, C och A">
+              Övningarna och rättningen skapas av AI. De är vägledning, inte ett betyg.
+            </HelpHint>
           </DialogTitle>
           <DialogDescription>{taskTitle}</DialogDescription>
         </DialogHeader>
@@ -75,11 +87,17 @@ export function ExercisesDialog({
             Skapar övningar på olika betygsnivåer…
           </p>
         ) : error ? (
-          <p className="py-6 text-center text-sm text-destructive">
-            Kunde inte skapa övningar. Försök igen.
-          </p>
+          <div className="space-y-3 py-6 text-center">
+            <p role="alert" className="text-sm text-destructive">
+              {aiError(error, "Kunde inte skapa övningar. Försök igen.")}
+            </p>
+            <Button size="sm" variant="outline" onClick={() => refetch()}>
+              Försök igen
+            </Button>
+          </div>
         ) : data ? (
           <div className="space-y-4">
+            <AiQuotaNote feature="tutor" />
             {(["E", "C", "A"] as const).map((lvl) => {
               const block = (data as any)[lvl];
               if (!block) return null;
@@ -141,6 +159,8 @@ function ExerciseItem({
   const [showLearnFirst, setShowLearnFirst] = useState(false);
   const [lessonOpen, setLessonOpen] = useState(false);
 
+  const refreshAiUsage = useRefreshAiUsage();
+  const aiError = useAiErrorText();
   const coachFn = useServerFn(coachAnswer);
   const gradeFn = useServerFn(gradeAnswer);
   const variantFn = useServerFn(generateVariantQuestion);
@@ -159,7 +179,9 @@ function ExerciseItem({
           previous_hints: hintsGiven.map((h) => h.text),
         },
       }),
+    onSettled: refreshAiUsage,
     onSuccess: (res: any) => {
+      trackOnce("first_core_action", { source: "exercise" });
       track("answer_graded", {
         task_id: taskId,
         level,
@@ -172,6 +194,7 @@ function ExerciseItem({
         gradeFn({
           data: { task_id: taskId!, level, criteria, prompt: currentPrompt, answer },
         })
+          .finally(refreshAiUsage)
           .then((g: any) => {
             saveFn({
               data: {
@@ -243,6 +266,7 @@ function ExerciseItem({
       variantFn({
         data: { task_id: taskId!, level, criteria, previous_prompt: currentPrompt, easier },
       }),
+    onSettled: refreshAiUsage,
     onSuccess: (res: any) => {
       setCurrentPrompt(res.prompt);
       setCurrentHint(res.hint);
@@ -327,8 +351,8 @@ function ExerciseItem({
             ) : null}
           </div>
           {coach.error ? (
-            <p className="mt-2 text-xs text-destructive">
-              Kunde inte hjälpa till just nu. Försök igen.
+            <p role="alert" className="mt-2 text-xs text-destructive">
+              {aiError(coach.error, "Kunde inte hjälpa till just nu. Försök igen.")}
             </p>
           ) : null}
 
@@ -370,6 +394,11 @@ function ExerciseItem({
           ) : null}
         </>
       )}
+      {variant.error ? (
+        <p role="alert" className="mt-2 text-xs text-destructive">
+          {aiError(variant.error, "Kunde inte skapa en ny fråga. Försök igen.")}
+        </p>
+      ) : null}
     </div>
   );
 }

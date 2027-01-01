@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /_serverFn/
+Disallow: /auth
+Disallow: /reset-password
+Disallow: /shared/
+Disallow: /dashboard
+Disallow: /account
+Disallow: /add
+Disallow: /plan
+Disallow: /stats
+Disallow: /exam/
+Disallow: /feedback
+
+Sitemap: https://study.buddy.planner.isaly.se/sitemap.xml

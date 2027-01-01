@@ -1,16 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { aiErrorCode } from "@/lib/ai-errors";
+
+const VOICE = "alloy";
+const HTTP_STATUS = {
+  used_up: 429,
+  busy: 429,
+  unavailable: 503,
+  failed: 502,
+  unreadable: 502,
+} as const;
 
 export const Route = createFileRoute("/api/lesson-audio")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const apiKey = process.env.OPENAI_API_KEY;
-        if (!apiKey) return new Response("Missing key", { status: 500 });
-
-        // Require an authenticated Supabase user to prevent anonymous TTS abuse.
+        // Require an authenticated Supabase user: the call counts against their AI allowance.
         const auth = request.headers.get("authorization") ?? "";
         const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
         if (!token) return new Response("Unauthorized", { status: 401 });
+        let userId: string;
         try {
           const { createClient } = await import("@supabase/supabase-js");
           const sb = createClient(
@@ -20,47 +28,28 @@ export const Route = createFileRoute("/api/lesson-audio")({
           );
           const { data, error } = await sb.auth.getUser(token);
           if (error || !data.user) return new Response("Unauthorized", { status: 401 });
+          userId = data.user.id;
         } catch {
           return new Response("Unauthorized", { status: 401 });
         }
 
-        let body: { text?: string; voice?: string };
+        let body: { text?: unknown };
         try {
           body = await request.json();
         } catch {
           return new Response("Bad request", { status: 400 });
         }
-        const text = (body.text ?? "").trim();
+        const text = typeof body?.text === "string" ? body.text.trim() : "";
         if (!text) return new Response("Missing text", { status: 400 });
         if (text.length > 4000) return new Response("Text too long", { status: 400 });
-        const voice = body.voice ?? "alloy";
 
         try {
-          const upstream = await fetch("https://api.openai.com/v1/audio/speech", {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${apiKey}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              model: "gpt-4o-mini-tts",
-              input: text,
-              voice,
-              stream_format: "sse",
-              response_format: "pcm",
-            }),
-            signal: request.signal,
-          });
-          if (!upstream.ok) {
-            const msg = await upstream.text().catch(() => "");
-            return new Response(msg || "TTS failed", { status: upstream.status });
-          }
-          return new Response(upstream.body, {
-            headers: { "Content-Type": "text/event-stream" },
-          });
+          const { streamAiSpeech } = await import("@/lib/ai-gateway.server");
+          const stream = await streamAiSpeech({ userId, text, voice: VOICE });
+          return new Response(stream, { headers: { "Content-Type": "text/event-stream" } });
         } catch (err) {
-          if (request.signal.aborted) return new Response(null, { status: 499 });
-          throw err;
+          const code = aiErrorCode(err) ?? "failed";
+          return Response.json({ error: code }, { status: HTTP_STATUS[code] });
         }
       },
     },

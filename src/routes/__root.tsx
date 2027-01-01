@@ -8,36 +8,37 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
+import { toast } from "sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { analytics } from "../lib/analytics-sdk";
 import { supabase } from "@/integrations/supabase/client";
 import { resetAppAccountBootstrap } from "@/lib/ensure-app-account";
+import { registerServiceWorker, type ApplyUpdate } from "@/lib/pwa-update";
 import "@fontsource/figtree/400.css";
 import "@fontsource/figtree/500.css";
 import "@fontsource/figtree/600.css";
 import "@fontsource/figtree/700.css";
 import { Toaster } from "@/components/ui/sonner";
 import { SiteFooter } from "@/components/SiteFooter";
-import { LanguageProvider } from "@/lib/i18n";
+import { LanguageProvider, useTranslation } from "@/lib/i18n";
 import { FeedbackButton } from "@/components/FeedbackButton";
 
 function NotFoundComponent() {
+  const { t } = useTranslation();
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">{t("not_found_title")}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{t("not_found_body")}</p>
         <div className="mt-6">
           <Link
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Go home
+            {t("go_home")}
           </Link>
         </div>
       </div>
@@ -48,6 +49,7 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error(error);
   const router = useRouter();
+  const { t } = useTranslation();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
@@ -56,11 +58,9 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          {t("page_error_title")}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{t("page_error_body")}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -69,13 +69,13 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Try again
+            {t("try_again")}
           </button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Go home
+            {t("go_home")}
           </a>
         </div>
       </div>
@@ -88,27 +88,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      // Fallbacks. Public pages set their own title, description and share tags (public-pages.ts).
       { title: "Studieplan" },
-      {
-        name: "description",
-        content:
-          "Study Buddy Planner creates personalized daily study plans for students to prepare for exams.",
-      },
       { name: "author", content: "Isaly" },
-      { property: "og:title", content: "Studieplan" },
-      {
-        property: "og:description",
-        content:
-          "Study Buddy Planner creates personalized daily study plans for students to prepare for exams.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:title", content: "Studieplan" },
-      {
-        name: "twitter:description",
-        content:
-          "Study Buddy Planner creates personalized daily study plans for students to prepare for exams.",
-      },
       { name: "theme-color", content: "#3d7fac" },
     ],
     links: [
@@ -131,7 +113,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="sv">
       <head>
         <HeadContent />
       </head>
@@ -141,6 +123,27 @@ function RootShell({ children }: { children: ReactNode }) {
       </body>
     </html>
   );
+}
+
+/** Registers the service worker and offers a reload when a new version is waiting. */
+function AppUpdateNotice() {
+  const { t } = useTranslation();
+  const [apply, setApply] = useState<ApplyUpdate | null>(null);
+
+  useEffect(() => {
+    if (import.meta.env.PROD) registerServiceWorker((fn) => setApply(() => fn));
+  }, []);
+
+  useEffect(() => {
+    if (!apply) return;
+    toast(t("app_update.title"), {
+      id: "app-update",
+      duration: Infinity,
+      action: { label: t("app_update.button"), onClick: apply },
+    });
+  }, [apply, t]);
+
+  return null;
 }
 
 function RootComponent() {
@@ -174,6 +177,7 @@ function RootComponent() {
       <LanguageProvider>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
+        <AppUpdateNotice />
         <SiteFooter />
         {signedIn ? <FeedbackButton /> : null}
         <Toaster richColors position="top-center" />
