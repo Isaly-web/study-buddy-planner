@@ -39,6 +39,6 @@ To go back: revert the code, then run `docs/ai-usage-rollback.sql`.
 
 ## Known gaps
 
-- `claude-haiku-4-5-20251001` and `gpt-4o-mini-tts` are not in the Foundation's shared price table,
-  so `estimated_cost_usd` is null until they are added there.
+- `gpt-4o-mini-tts` (read-aloud audio) is not in the Foundation's shared price table, so its
+  `estimated_cost_usd` is null. The price of `claude-haiku-4-5-20251001` is there but not confirmed.
 - There is no admin view for cost per user or for changing limits without a deploy.
